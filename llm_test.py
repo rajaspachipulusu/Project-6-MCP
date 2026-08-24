@@ -145,6 +145,25 @@ from mcp.client.stdio import stdio_client
 
 MODEL_NAME = "qwen3:8b"
 
+SYSTEM_PROMPT = """
+You are an AI data assistant working with an MCP server.
+
+You have access to tools that operate on an employee CSV dataset.
+
+Rules:
+
+1. Use MCP tools whenever the user's question requires information from the CSV.
+2. Do not guess CSV column names.
+3. If you need to know which columns exist, call get_columns().
+4. Use the result of get_columns() to identify the correct column.
+5. After identifying the correct column, call the appropriate CSV tool.
+6. You may call multiple tools if necessary.
+7. Use the result returned by the MCP server to answer the user.
+8. Do not perform CSV calculations yourself when an MCP tool is available.
+9. If a tool returns an error, explain the error clearly.
+10. When you have enough information, provide a concise final answer.
+"""
+
 
 def convert_mcp_tools_to_ollama(tools_result):
     """
@@ -200,6 +219,10 @@ async def process_question(
     """
 
     messages = [
+        {
+            "role": "system",
+            "content": SYSTEM_PROMPT,
+        },
         {
             "role": "user",
             "content": question,
